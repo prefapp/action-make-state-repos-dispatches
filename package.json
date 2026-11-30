@@ -67,7 +67,7 @@
   "dependencies": {
     "@actions/core": "^1.11.1",
     "@actions/github": "^6.0.0",
-    "@firestartr/firestartr-claims_schemas": "3.2.0",
+    "@firestartr/firestartr-claims_schemas": "^3.2.0",
     "ajv": "^8.17.1",
     "semver": "^7.7.1",
     "winston": "^3.17.0",

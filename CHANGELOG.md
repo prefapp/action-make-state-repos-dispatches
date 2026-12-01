@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.3.5](https://github.com/prefapp/action-make-state-repos-dispatches/compare/v4.3.4...v4.3.5) (2026-12-01)
+
+
+### Bug Fixes
+
+* switch to npm schemas package ([#173](https://github.com/prefapp/action-make-state-repos-dispatches/issues/173)) ([292c611](https://github.com/prefapp/action-make-state-repos-dispatches/commit/292c611cef2cc7721cb68957aa1f12c81c7fdf63))
+
 ## [4.3.4](https://github.com/prefapp/action-make-state-repos-dispatches/compare/v4.3.3...v4.3.4) (2026-11-18)
 
 

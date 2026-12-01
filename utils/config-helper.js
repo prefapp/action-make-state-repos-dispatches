@@ -1,19 +1,22 @@
 const YAML = require('yaml')
 const fs = require('fs')
 const path = require('path')
-const Ajv = require('ajv')
+const Ajv = require('ajv/dist/2020')
 const validator = new Ajv()
-const compiledSchemas = {}
+const compiledSchemas = new Map()
 
-function validateSchema(data, schemaPath) {
-  let validate
+const configSchema = require('@firestartr/firestartr-claims_schemas/actions/config.schema.json')
+const buildImagesResultsSchema = require('@firestartr/firestartr-claims_schemas/actions/build-images-results.schema.json')
+const appsSchema = require('@firestartr/firestartr-claims_schemas/actions/firestartr-apps.schema.json')
+const platformsSchema = require('@firestartr/firestartr-claims_schemas/actions/firestartr-platforms.schema.json')
+const registriesSchema = require('@firestartr/firestartr-claims_schemas/actions/firestartr-registries.schema.json')
 
-  if (!compiledSchemas[schemaPath]) {
-    const schema = JSON.parse(fs.readFileSync(schemaPath, 'utf8'))
+function validateSchema(data, schema) {
+  let validate = compiledSchemas.get(schema)
+
+  if (!validate) {
     validate = validator.compile(schema)
-    compiledSchemas[schemaPath] = validate
-  } else {
-    validate = compiledSchemas[schemaPath]
+    compiledSchemas.set(schema, validate)
   }
 
   const valid = validate(data)
@@ -30,9 +33,8 @@ function configParse(fileContent, encoding = '') {
     }
 
     const yamlData = YAML.parse(fileContent)
-    const schemaFilePath = path.join(__dirname, '../schema/config.schema.json')
 
-    validateSchema(yamlData, schemaFilePath)
+    validateSchema(yamlData, configSchema)
 
     return yamlData
   } catch (err) {
@@ -41,13 +43,8 @@ function configParse(fileContent, encoding = '') {
 }
 
 function validateBuildSummary(buildSummary) {
-  const schemaFilePath = path.join(
-    __dirname,
-    '../schema/build-images-results.schema.json'
-  )
-
   try {
-    validateSchema(buildSummary, schemaFilePath)
+    validateSchema(buildSummary, buildImagesResultsSchema)
   } catch (err) {
     throw new Error(`Invalid build summary: ${err.message}`)
   }
@@ -57,10 +54,6 @@ function getAppsConfig(appFolderPath) {
   try {
     const appConfig = {}
     const configFileList = fs.readdirSync(appFolderPath)
-    const schemaFilePath = path.join(
-      __dirname,
-      '../schema/firestartr-apps.schema.json'
-    )
 
     for (const configFileName of configFileList) {
       if (configFileName.endsWith('.yaml') || configFileName.endsWith('.yml')) {
@@ -71,7 +64,7 @@ function getAppsConfig(appFolderPath) {
         const configData = YAML.parse(configFileContent)
 
         try {
-          validateSchema(configData, schemaFilePath)
+          validateSchema(configData, appsSchema)
         } catch (err) {
           throw new Error(`File ${configFileName}: ${err.message}`)
         }
@@ -91,30 +84,26 @@ function getAppsConfig(appFolderPath) {
   }
 }
 
-function getClustersConfig(clustersFolderPath) {
+function getPlatformsConfig(platformsFolderPath) {
   try {
-    const clustersConfig = {}
-    const configFileList = fs.readdirSync(clustersFolderPath)
-    const schemaFilePath = path.join(
-      __dirname,
-      '../schema/firestartr-platforms.schema.json'
-    )
+    const platformsConfig = {}
+    const configFileList = fs.readdirSync(platformsFolderPath)
 
     for (const configFileName of configFileList) {
       if (configFileName.endsWith('.yaml') || configFileName.endsWith('.yml')) {
         const configFileContent = fs.readFileSync(
-          path.join(clustersFolderPath, configFileName),
+          path.join(platformsFolderPath, configFileName),
           'utf-8'
         )
         const configData = YAML.parse(configFileContent)
 
         try {
-          validateSchema(configData, schemaFilePath)
+          validateSchema(configData, platformsSchema)
         } catch (err) {
           throw new Error(`File ${configFileName}: ${err.message}`)
         }
 
-        clustersConfig[configData.name] = {
+        platformsConfig[configData.name] = {
           type: configData.type,
           tenants: configData.tenants,
           envs: configData.envs
@@ -122,11 +111,11 @@ function getClustersConfig(clustersFolderPath) {
       }
     }
 
-    return clustersConfig
+    return platformsConfig
   } catch (err) {
     throw new Error(
-      `Error getting cluster configs from folder ` +
-        `${clustersFolderPath}: ${err.message}`
+      `Error getting platform configs from folder ` +
+        `${platformsFolderPath}: ${err.message}`
     )
   }
 }
@@ -139,10 +128,6 @@ function getRegistriesConfig(
   try {
     const registriesConfig = {}
     const configFileList = fs.readdirSync(registriesFolderPath)
-    const schemaFilePath = path.join(
-      __dirname,
-      '../schema/firestartr-registries.schema.json'
-    )
 
     for (const configFileName of configFileList) {
       if (configFileName.endsWith('.yaml') || configFileName.endsWith('.yml')) {
@@ -153,7 +138,7 @@ function getRegistriesConfig(
         const configData = YAML.parse(configFileContent)
 
         try {
-          validateSchema(configData, schemaFilePath)
+          validateSchema(configData, registriesSchema)
         } catch (err) {
           throw new Error(`File ${configFileName}: ${err.message}`)
         }
@@ -180,7 +165,7 @@ function getRegistriesConfig(
 module.exports = {
   configParse,
   getAppsConfig,
-  getClustersConfig,
+  getPlatformsConfig,
   getRegistriesConfig,
   validateBuildSummary
 }

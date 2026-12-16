@@ -3,7 +3,7 @@ const refHelper = require('../utils/ref-helper')
 const textHelper = require('../utils/text-helper')
 const path = require('path')
 const fs = require('fs')
-const minimatch = require('minimatch')
+const { minimatch } = require('minimatch')
 const configHelper = require('../utils/config-helper')
 
 const TFWORKSPACE_PLATFORM_TYPE = 'tfworkspaces'

@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.3.6](https://github.com/prefapp/action-make-state-repos-dispatches/compare/v4.3.5...v4.3.6) (2026-12-16)
+
+
+### Bug Fixes
+
+* security issues ([#175](https://github.com/prefapp/action-make-state-repos-dispatches/issues/175)) ([58a082e](https://github.com/prefapp/action-make-state-repos-dispatches/commit/58a082e333a14c4563d79cf59cc87be4f73cfda9))
+
 ## [4.3.5](https://github.com/prefapp/action-make-state-repos-dispatches/compare/v4.3.4...v4.3.5) (2026-12-01)
 
 
